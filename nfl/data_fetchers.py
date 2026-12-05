@@ -77,9 +77,28 @@ def load_snap_counts(year: int) -> pd.DataFrame:
     return _cached(_daily_key("snaps", year), lambda: nfl.import_snap_counts([year]))
 
 
+def _import_schedules_direct(year: int) -> pd.DataFrame:
+    """Same data nfl_data_py's import_schedules() returns, fetched directly
+    from nflverse's own GitHub-hosted CSV instead of through that function.
+
+    nfl_data_py's import_schedules() has a hardcoded, unconfigurable URL
+    (http://www.habitatring.com/games.csv) that started hard-404ing (after
+    an http->https redirect) around Nov 28 — habitatring.com itself dropped
+    the file. That's an external site 404, not a transient network blip, so
+    it broke the daily cron on EVERY run for a week straight with no retry
+    able to help. Bypass it entirely and pull the identical file (nflverse's
+    own canonical source — nfl_data_py and nflreadr both source games.csv
+    from this exact nflverse/nfldata repo) directly, so a single library
+    function's broken hardcoded URL can't silently kill the whole model
+    again."""
+    url = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
+    df = pd.read_csv(url)
+    return df[df["season"] == year]
+
+
 def load_schedules(year: int) -> pd.DataFrame:
     """Game schedule: kickoff, roof/surface, spread/total (game environment)."""
-    return _cached(_daily_key("sched", year), lambda: nfl.import_schedules([year]))
+    return _cached(_daily_key("sched", year), lambda: _import_schedules_direct(year))
 
 
 def load_players() -> pd.DataFrame:
