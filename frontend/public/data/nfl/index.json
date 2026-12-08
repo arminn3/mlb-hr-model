@@ -2,6 +2,11 @@
   "slates": [
     {
       "season": 2026,
+      "week": 14,
+      "file": "2026-w14.json"
+    },
+    {
+      "season": 2026,
       "week": 13,
       "file": "2026-w13.json"
     },
